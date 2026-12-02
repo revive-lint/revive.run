@@ -9,6 +9,10 @@
     <meta name="description" content="{{ .Description | default .Site.Params.description }}" />
     <!-- favicon -->
     {{ block "head/favicon" . }}{{ partialCached "head/favicon.html" . }}{{ end }}
+    {{- if ne .Kind "404" }}
+    {{- partial "docs/head/opengraph" . }}
+    {{- partial "docs/head/twitter_cards" . }}
+    {{- end }}
     <!-- Google Fonts -->
     {{- partial "google-fonts" . }}
     <!-- Custom CSS -->
