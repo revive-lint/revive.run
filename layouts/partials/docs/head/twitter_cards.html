@@ -1,0 +1,32 @@
+{{/* Twitter / X card metadata for landing and docs pages. */}}
+{{- $title := .Title -}}
+{{- if .IsHome -}}
+    {{- $title = hugo.Data.landing.hero.title | default .Site.Title -}}
+{{- end -}}
+{{- $description := .Description | default (cond .IsPage .Summary "") | default .Site.Params.description -}}
+{{- $pathName := $.Scratch.Get "pathName" | default (.Site.Params.docs.pathName | default "docs") -}}
+{{- with $.Params.images -}}
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="{{ index . 0 | absURL }}" />
+{{- else -}}
+{{- $featured := partial (printf "%s/%s" $pathName "head/get-featured-image.html") . -}}
+{{- with $featured -}}
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="{{ $featured.Permalink }}" />
+<meta name="twitter:image:alt" content="{{ $title }}{{ with $description }} — {{ . }}{{ end }}" />
+{{- else -}}
+{{- with $.Site.Params.images -}}
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="{{ index . 0 | absURL }}" />
+{{- else -}}
+<meta name="twitter:card" content="summary" />
+{{- end -}}
+{{- end -}}
+{{- end }}
+<meta name="twitter:title" content="{{ $title }}" />
+{{- with $description }}
+<meta name="twitter:description" content="{{ . }}" />
+{{- end }}
+{{- with .Site.Params.twitter }}
+<meta name="twitter:site" content="@{{ . }}" />
+{{- end }}

@@ -61,7 +61,9 @@ Hand-written:
 - `content/docs/api.md` — sidebar entry redirecting to [pkg.go.dev](https://pkg.go.dev/github.com/mgechev/revive)
   (the theme sidebar only links local pages, see `layouts/_default/redirect.html`)
 - `layouts/partials/head.html`, `layouts/partials/docs/head.html` — theme head partials without Lotus Docs' hardcoded description/author metadata
+- `layouts/partials/docs/head/` — Open Graph and Twitter card metadata and thumbnail generator
 - `assets/images/logos/` — logo used in the header
+- `assets/opengraph/` — Open Graph card background
 - `static/` — favicons, `site.webmanifest` and `sw.js`
 - `scripts/website/` — content generator
 - `REVIVE_VERSION` — revive release the published site is built from, updated by the Build workflow

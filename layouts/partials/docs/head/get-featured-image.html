@@ -1,0 +1,78 @@
+{{/* Custom Open Graph / Twitter card image generator with Revive branding. */}}
+{{- $images := $.Resources.ByType "image" -}}
+{{- $featured := $images.GetMatch "*feature*" -}}
+{{- if not $featured }}{{ $featured = $images.GetMatch "{*cover*,*thumbnail*}" }}{{ end -}}
+{{- if not $featured -}}
+    {{- $base := resources.Get "/opengraph/card-base-2.png" -}}
+    {{- $font := resources.Get "/opengraph/poppins-bold.ttf" -}}
+
+    {{- $title := $.LinkTitle -}}
+    {{- if $.IsHome -}}
+        {{- $title = hugo.Data.landing.hero.title | default $.Site.Title -}}
+    {{- end -}}
+
+    {{- $titleLen := $title | strings.RuneCount -}}
+    {{- $sizeTitle := 76 -}}
+    {{- $titleY := 170 -}}
+    {{- $sizeDesc := 38 -}}
+    {{- $descY := 290 -}}
+
+    {{- if gt $titleLen 38 -}}
+        {{- $sizeTitle = 52 -}}
+        {{- $titleY = 125 -}}
+        {{- $sizeDesc = 34 -}}
+        {{- $descY = 355 -}}
+    {{- else if gt $titleLen 15 -}}
+        {{- $sizeTitle = 62 -}}
+        {{- $titleY = 140 -}}
+        {{- $sizeDesc = 36 -}}
+        {{- $descY = 328 -}}
+    {{- end -}}
+
+    {{- /* Render text on a cropped left column so lines wrap before the gopher illustration. */ -}}
+    {{- $left := $base.Crop "775x630 TopLeft" -}}
+    {{- $textFilters := slice (images.Text $title (dict
+        "color" "#202942"
+        "size" $sizeTitle
+        "lineSpacing" 8
+        "x" 68
+        "y" $titleY
+        "font" $font
+    )) -}}
+
+    {{- $description := $.Description | default $.Site.Params.description -}}
+    {{- with $description -}}
+        {{- $textFilters = $textFilters | append (images.Text . (dict
+            "color" "#6b7686"
+            "size" $sizeDesc
+            "lineSpacing" 10
+            "x" 68
+            "y" $descY
+            "font" $font
+        )) -}}
+    {{- end -}}
+
+    {{- $siteHost := (urls.Parse $.Site.BaseURL).Host | default $.Site.Title -}}
+    {{- with $siteHost -}}
+        {{- $textFilters = $textFilters | append (images.Text . (dict
+            "color" "#3c4858"
+            "size" 30
+            "lineSpacing" 10
+            "x" 94
+            "y" 533
+            "font" $font
+        )) -}}
+    {{- end -}}
+
+    {{- $left = $left | images.Filter $textFilters -}}
+    {{- $cardFilters := slice (images.Overlay $left 0 0) -}}
+
+    {{- with resources.Get "images/logo.png" -}}
+        {{- $gopher := .Resize "340x Lanczos" -}}
+        {{- $gopherY := sub 319 (div $gopher.Height 2) -}}
+        {{- $cardFilters = $cardFilters | append (images.Overlay $gopher 805 $gopherY) -}}
+    {{- end -}}
+
+    {{- $featured = $base | images.Filter $cardFilters -}}
+{{- end -}}
+{{- return $featured -}}
